@@ -23,8 +23,6 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/99-laravel.ini
 
-COPY docker/php/entrypoint.sh /entrypoint.sh
-
 WORKDIR /var/www/html
 
 CMD ["php-fpm", "-F"]
