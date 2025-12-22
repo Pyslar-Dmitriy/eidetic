@@ -7,6 +7,7 @@ use App\Modules\Save\Enums\ContentType;
 use App\Modules\Save\Enums\RenderMode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 class Text extends Model
 {
@@ -29,6 +30,16 @@ class Text extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function savedItem(): MorphOne
+    {
+        return $this->morphOne(
+            SavedItem::class,
+            'source',
+            'source_type',
+            'source_id'
+        );
     }
 
     protected static function booted(): void
