@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Modules\Save\Models;
+
+use app\Modules\Auth\Models\User;
+use App\Modules\Save\Enums\ContentType;
+use App\Modules\Save\Enums\RenderMode;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Text extends Model
+{
+    protected $table = 'texts';
+
+    protected $fillable = [
+        'user_id',
+        'content',
+        'type',
+        'size',
+        'render_mode',
+    ];
+
+    protected $casts = [
+        'type' => ContentType::class,
+        'render_mode' => RenderMode::class,
+        'size' => 'float',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $text) {
+            if ($text->content !== null) {
+                $text->size = mb_strlen($text->content, '8bit');
+            }
+        });
+    }
+}
