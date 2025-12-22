@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Modules\Save\Enums;
+
+enum AnalysisStatus: string
+{
+    case PENDING = 'pending';
+    case PROCESSING = 'processing';
+    case DONE = 'done';
+    case FAILED = 'failed';
+
+    public static function values(): array
+    {
+        return array_map(
+            static fn (self $case) => $case->value,
+            self::cases()
+        );
+    }
+}

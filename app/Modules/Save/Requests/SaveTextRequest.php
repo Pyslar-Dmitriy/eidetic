@@ -33,10 +33,7 @@ class SaveTextRequest extends FormRequest
     {
         $content = $this->input('content');
 
-        if (
-            !$this->filled('content_type') ||
-            $this->input('content_type') === ContentType::AUTO->value
-        ) {
+        if (!$this->filled('content_type') || $this->input('content_type') === ContentType::AUTO->value) {
             $this->merge([
                 'content_type' => $this->detectContentType($content)->value,
             ]);
