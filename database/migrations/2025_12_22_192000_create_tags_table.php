@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('tags', function (Blueprint $table) {
             $table->id();
             $table->string('name', 64);
-            $table->string('slug', 80)->unique();
+            $table->string('slug', 80);
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
 
