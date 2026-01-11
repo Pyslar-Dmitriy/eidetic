@@ -26,6 +26,8 @@ class SaveTextRequest extends FormRequest
                 'nullable',
                 Rule::in(ContentType::values()),
             ],
+            'title' => ['nullable', 'string', 'max:255'],
+            'pageUrl'   => ['nullable', 'string', 'max:2048'],
         ];
     }
 

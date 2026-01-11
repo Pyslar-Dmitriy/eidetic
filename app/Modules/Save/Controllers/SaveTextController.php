@@ -41,7 +41,7 @@ class SaveTextController
             ],
             [
                 'title'        => $data['title'] ?? null,
-                'url'          => $data['url'] ?? null,
+                'url'          => $data['pageUrl'] ?? null,
                 'content_hash' => $contentHash,
                 'analysis_status' => AnalysisStatus::PENDING->value,
             ]
