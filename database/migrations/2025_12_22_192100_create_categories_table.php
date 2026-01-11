@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('name', 64);
             $table->string('slug', 80)->unique();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
 
             $table->index('name');
