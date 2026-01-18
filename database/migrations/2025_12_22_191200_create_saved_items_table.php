@@ -17,7 +17,7 @@ return new class extends Migration
             $table->unsignedBigInteger('source_id');
 
             $table->string('title', 255)->nullable();
-            $table->text('excerpt')->nullable();
+            $table->text('summary')->nullable();
             $table->string('url', 2048)->nullable();
             $table->string('content_hash', 64)->nullable();
             $table->string('analysis_status', 16)->default('pending')->index();
@@ -27,7 +27,8 @@ return new class extends Migration
 
             $table->index(['user_id', 'created_at']);
             $table->index(['source_type', 'source_id']);
-            $table->unique(['user_id', 'source_type', 'source_id'], 'saved_items_user_source_unique');
+            $table->unique(['user_id', 'source_type', 'source_id']);
+            $table->unique(['user_id', 'content_hash']);
         });
     }
 

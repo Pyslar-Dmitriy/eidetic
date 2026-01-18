@@ -10,6 +10,7 @@ class Tag extends Model
     protected $fillable = [
         'name',
         'slug',
+        'user_id',
     ];
 
     public function savedItems(): BelongsToMany

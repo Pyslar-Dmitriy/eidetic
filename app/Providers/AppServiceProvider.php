@@ -2,12 +2,18 @@
 
 namespace App\Providers;
 
+use App\Modules\Extractor\Services\LLMService;
+use App\Modules\Extractor\Services\OpenAIService;
 use App\Modules\Save\Models\Text;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    public $bindings = [
+        LLMService::class => OpenAIService::class,
+    ];
+
     /**
      * Register any application services.
      */

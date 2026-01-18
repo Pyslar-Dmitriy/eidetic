@@ -19,7 +19,7 @@ class SavedItem extends Model
         'source_type',
         'source_id',
         'title',
-        'excerpt',
+        'summary',
         'url',
         'content_hash',
         'analysis_status',

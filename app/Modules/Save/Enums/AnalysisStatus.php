@@ -8,6 +8,7 @@ enum AnalysisStatus: string
     case PROCESSING = 'processing';
     case DONE = 'done';
     case FAILED = 'failed';
+    case NEEDS_REVIEW = 'needs_review';
 
     public static function values(): array
     {

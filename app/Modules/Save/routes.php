@@ -9,8 +9,11 @@ Route::prefix('saved-items')->middleware('auth:sanctum')->group(function () {
     /**
      * TEMP
      */
-    Route::get('/', function () {
-        return \App\Modules\Save\Models\SavedItem::first()->source;
+    Route::get('/', function (\App\Modules\Extractor\Services\LLMService $service) {
+        $si = \App\Modules\Save\Models\SavedItem::first();
+
+        \App\Modules\Extractor\Jobs\AnalyzeSavedItemJob::dispatch($si);
+        return 'ok';
     });
     /**
      * TEMP END
