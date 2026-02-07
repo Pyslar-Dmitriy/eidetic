@@ -8,12 +8,13 @@ RUN apk add --no-cache \
     icu-dev \
     oniguruma-dev \
     libzip-dev \
-    mysql-client \
+    postgresql-dev \
+    postgresql-client \
     $PHPIZE_DEPS
 
 RUN docker-php-ext-configure intl \
  && docker-php-ext-install -j$(nproc) \
-    pdo_mysql \
+    pdo_pgsql \
     mbstring \
     zip \
     intl \

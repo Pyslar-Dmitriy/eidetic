@@ -1,3 +1,4 @@
+name: eidetic
 services:
   app:
     build:
@@ -10,7 +11,7 @@ services:
     volumes:
       - ./:/var/www/html:delegated
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -30,24 +31,24 @@ services:
     networks:
       - laravel
 
-  mysql:
-    image: mysql:8.4
-    container_name: eidetic_db
+  postgres:
+    image: postgres:16-alpine
+    container_name: eidetic_postgres
+    restart: unless-stopped
     environment:
-      MYSQL_DATABASE: ${DB_DATABASE:-eidetic}
-      MYSQL_USER: ${DB_USERNAME:-laravel}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      POSTGRES_DB: ${DB_DATABASE:-eidetic}
+      POSTGRES_USER: ${DB_USERNAME:-laravel}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
     ports:
-      - "3308:3306"
+      - "${DB_FORWARD_PORT:-5432}:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
-      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_ROOT_PASSWORD:-root}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-app} -d ${DB_DATABASE:-app}" ]
       interval: 5s
       timeout: 3s
-      retries: 20
+      retries: 30
     networks:
       - laravel
 
@@ -67,9 +68,48 @@ services:
     networks:
       - laravel
 
+  opensearch:
+    image: opensearchproject/opensearch:2
+    container_name: eidetic_opensearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+      - plugins.security.disabled=true
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    ports:
+      - "${OPENSEARCH_PORT:-9200}:9200"
+      - "${OPENSEARCH_PERF_PORT:-9600}:9600"
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO- http://localhost:9200 >/dev/null 2>&1 || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:2
+    container_name: eidetic_opensearch-dashboards
+    restart: unless-stopped
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    environment:
+      - OPENSEARCH_HOSTS=["http://opensearch:9200"]
+      - DISABLE_SECURITY_DASHBOARDS_PLUGIN=true
+    ports:
+      - "${OPENSEARCH_DASHBOARDS_PORT:-5601}:5601"
+
 networks:
   laravel:
 
 volumes:
-  mysql_data:
+  postgres_data:
   redis_data:
+  opensearch_data:
