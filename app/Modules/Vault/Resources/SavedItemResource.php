@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Save\Resources;
+namespace App\Modules\Vault\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Request;
@@ -12,6 +12,7 @@ class SavedItemResource extends JsonResource
         $sourceType = $this->source_type;
         $analysisStatus = $this->analysis_status;
 
+        //TODO Actualize, according to the latest state
         return [
             'id' => $this->id,
             'user_id' => $this->user_id,

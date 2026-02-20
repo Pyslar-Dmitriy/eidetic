@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Modules\Save\Controllers;
+namespace App\Modules\Vault\Controllers;
 
 use Illuminate\Http\Request;
 
-class SavePageController
+class SavePictureController
 {
     public function __invoke(Request $request)
     {

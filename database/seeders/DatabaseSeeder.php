@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use app\Modules\Auth\Models\User;
+use App\Modules\Auth\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 

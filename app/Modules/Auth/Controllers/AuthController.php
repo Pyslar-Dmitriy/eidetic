@@ -2,7 +2,7 @@
 
 namespace App\Modules\Auth\Controllers;
 
-use app\Modules\Auth\Models\User;
+use App\Modules\Auth\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;

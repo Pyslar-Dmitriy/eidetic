@@ -1,8 +1,8 @@
 <?php
 
-use App\Modules\Save\Controllers\SavePageController;
-use App\Modules\Save\Controllers\SavePictureController;
-use App\Modules\Save\Controllers\SaveTextController;
+use App\Modules\Vault\Controllers\SavePageController;
+use App\Modules\Vault\Controllers\SavePictureController;
+use App\Modules\Vault\Controllers\SaveTextController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('saved-items')->middleware('auth:sanctum')->group(function () {
@@ -10,7 +10,7 @@ Route::prefix('saved-items')->middleware('auth:sanctum')->group(function () {
      * TEMP
      */
     Route::get('/', function (\App\Modules\Extractor\Services\LLMService $service) {
-        $si = \App\Modules\Save\Models\SavedItem::first();
+        $si = \App\Modules\Vault\Models\SavedItem::first();
 
         \App\Modules\Extractor\Jobs\AnalyzeSavedItemJob::dispatch($si);
         return 'ok';

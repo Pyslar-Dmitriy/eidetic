@@ -10,12 +10,15 @@ return new class extends Migration
     {
         Schema::create('tags', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 64);
-            $table->string('slug', 80);
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('name', 64);
+            $table->string('name_original', 64)->nullable();
+            $table->string('slug', 80);
+            $table->string('language_original', 2)->nullable()->comment('ISO 639-1');
             $table->timestamps();
 
-            $table->index('name');
+            $table->unique(['user_id', 'slug']);
+            $table->index(['user_id', 'name']);
         });
     }
 

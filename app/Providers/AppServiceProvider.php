@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Modules\Extractor\Services\LLMService;
 use App\Modules\Extractor\Services\OpenAIService;
-use App\Modules\Save\Models\Text;
+use App\Modules\Vault\Models\Text;
+use App\Modules\Vault\Interfaces\VaultInterface;
+use App\Modules\Vault\Vault;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -12,6 +14,9 @@ class AppServiceProvider extends ServiceProvider
 {
     public $bindings = [
         LLMService::class => OpenAIService::class,
+
+        //Vault
+        VaultInterface::class => Vault::class,
     ];
 
     /**

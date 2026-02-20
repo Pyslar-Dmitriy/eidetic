@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Modules\Save\Models;
+namespace App\Modules\Vault\Models;
 
-use app\Modules\Auth\Models\User;
-use App\Modules\Save\Enums\ContentType;
-use App\Modules\Save\Enums\RenderMode;
+use App\Modules\Auth\Models\User;
+use App\Modules\Vault\Enums\ContentType;
+use App\Modules\Vault\Enums\RenderMode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphOne;

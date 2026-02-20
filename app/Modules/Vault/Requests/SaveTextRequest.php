@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Modules\Save\Requests;
+namespace App\Modules\Vault\Requests;
 
-use App\Modules\Save\Enums\ContentType;
+use App\Modules\Vault\Enums\ContentType;
+use App\Modules\Vault\DTO\SaveTextDTO;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,9 +27,17 @@ class SaveTextRequest extends FormRequest
                 'nullable',
                 Rule::in(ContentType::values()),
             ],
-            'title' => ['nullable', 'string', 'max:255'],
             'pageUrl'   => ['nullable', 'string', 'max:2048'],
         ];
+    }
+
+    public function getDTO(): SaveTextDTO
+    {
+        return new SaveTextDTO(
+            $this->validated('content'),
+            ContentType::from($this->validated('content_type', ContentType::AUTO)),
+            $this->validated('pageUrl') ?? ''
+        );
     }
 
     protected function prepareForValidation(): void

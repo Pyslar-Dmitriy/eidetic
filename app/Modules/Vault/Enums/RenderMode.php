@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Save\Enums;
+namespace App\Modules\Vault\Enums;
 
 enum RenderMode: string
 {

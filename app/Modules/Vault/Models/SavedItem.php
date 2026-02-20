@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Modules\Save\Models;
+namespace App\Modules\Vault\Models;
 
-use app\Modules\Auth\Models\User;
-use App\Modules\Save\Enums\SourceType;
+use App\Modules\Auth\Models\User;
+use App\Modules\Vault\Enums\SourceType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -19,10 +19,23 @@ class SavedItem extends Model
         'source_type',
         'source_id',
         'title',
+        'title_original',
         'summary',
+        'summary_original',
         'url',
+        'language_original',
         'content_hash',
         'analysis_status',
+        'analyzed_at',
+        'analysis_payload',
+        'index_status',
+        'indexed_at',
+        'index_error',
+    ];
+
+    protected array $dates = [
+        'analyzed_at',
+        'indexed_at',
     ];
 
     protected $casts = [

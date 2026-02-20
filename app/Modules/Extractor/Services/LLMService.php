@@ -3,12 +3,12 @@
 namespace App\Modules\Extractor\Services;
 
 use App\Modules\Extractor\DTO\AnalysisReport;
-use App\Modules\Save\Enums\SourceType;
-use App\Modules\Save\Models\SavedItem;
+use App\Modules\Vault\Enums\SourceType;
+use App\Modules\Vault\Models\SavedItem;
 
 abstract class LLMService
 {
-    public  function analyze(SavedItem $item): AnalysisReport
+    public function analyze(SavedItem $item): AnalysisReport
     {
         return match ($item->source_type) {
             SourceType::TEXT => $this->analyzeText($item),

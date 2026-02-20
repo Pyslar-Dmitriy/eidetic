@@ -17,10 +17,20 @@ return new class extends Migration
             $table->unsignedBigInteger('source_id');
 
             $table->string('title', 255)->nullable();
+            $table->string('title_original', 255)->nullable();
             $table->text('summary')->nullable();
+            $table->text('summary_original')->nullable();
             $table->string('url', 2048)->nullable();
+            $table->string('language_original', 2)->nullable()->comment('ISO 639-1');
             $table->string('content_hash', 64)->nullable();
             $table->string('analysis_status', 16)->default('pending')->index();
+            $table->timestamp('analyzed_at')->nullable();
+            $table->json('analysis_payload')->nullable();
+
+            $table->string('index_status', 16)->default('pending')->index();
+            $table->timestamp('indexed_at')->nullable();
+            $table->text('index_error')->nullable();
+
 
             $table->timestamps();
             $table->softDeletes();
