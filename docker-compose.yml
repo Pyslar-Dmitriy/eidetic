@@ -6,10 +6,15 @@ services:
       dockerfile: docker/php/Dockerfile
     container_name: eidetic_api
     working_dir: /var/www/html
+    environment:
+      PHP_IDE_CONFIG: "serverName=Eidetic"
     env_file:
       - .env
     volumes:
       - ./:/var/www/html:delegated
+      - ./docker/php/xdebug.ini:/usr/local/etc/php/conf.d/20-xdebug.ini:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       postgres:
         condition: service_healthy

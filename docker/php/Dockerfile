@@ -10,6 +10,8 @@ RUN apk add --no-cache \
     libzip-dev \
     postgresql-dev \
     postgresql-client \
+    linux-headers \
+    php-pear \
     $PHPIZE_DEPS
 
 RUN docker-php-ext-configure intl \
@@ -19,6 +21,9 @@ RUN docker-php-ext-configure intl \
     zip \
     intl \
     opcache
+
+RUN pecl install xdebug \
+ && docker-php-ext-enable xdebug
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
