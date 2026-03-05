@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Modules\Extractor\Services\LLMService;
 use App\Modules\Extractor\Services\OpenAIService;
+use App\Modules\Search\Interfaces\SearchEngineInterface;
+use App\Modules\Search\OpenSearch;
 use App\Modules\Vault\Models\Text;
 use App\Modules\Vault\Interfaces\VaultInterface;
 use App\Modules\Vault\Vault;
@@ -17,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
 
         //Vault
         VaultInterface::class => Vault::class,
+
+        //Search
+        SearchEngineInterface::class => OpenSearch::class,
     ];
 
     /**

@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Modules\Search\Interfaces;
+
+use App\Modules\Vault\Models\SavedItem;
+
+interface SearchEngineInterface
+{
+    public function createIndex(): void;
+    public function createDocument(SavedItem $item): void;
+    public function updateDocument();
+    public function deleteDocument(int $id): void;
+    public function search();
+    public function getDocumentById($documentId);
+}

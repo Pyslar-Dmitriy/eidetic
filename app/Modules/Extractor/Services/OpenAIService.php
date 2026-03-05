@@ -22,12 +22,7 @@ class OpenAIService extends LLMService
 
         $contentParts[] = ['type' => 'input_text', 'text' => $item->source->content];
 
-        try {
-
-            $responseArray = $this->sendRequest($instructions, $contentParts, $schema);
-        } catch (\Throwable $exception) {
-            dd($exception->getMessage());
-        }
+        $responseArray = $this->sendRequest($instructions, $contentParts, $schema);
 
         Log::debug('Response array: ' . json_encode($responseArray));
         return AnalysisReport::fromArray($responseArray);

@@ -1,5 +1,9 @@
 <?php
 
+use App\Modules\Search\SearchEngineServiceProvider;
+use App\Providers\AppServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
+    AppServiceProvider::class,
+    SearchEngineServiceProvider::class,
 ];

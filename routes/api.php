@@ -1,8 +1,14 @@
 <?php
 
+use App\Modules\Search\Interfaces\SearchEngineInterface;
+use App\Modules\Vault\Models\SavedItem;
 use Illuminate\Support\Facades\Route;
 Route::get('/kek', function () {
-    \App\Modules\Extractor\Jobs\AnalyzeSavedItemJob::dispatch(\App\Modules\Vault\Models\SavedItem::find(12));
+    /** @var \App\Modules\Search\OpenSearch $search */
+    $search = App::make(SearchEngineInterface::class);
+    $search->deleteDocument(21);
+    /*dd($search->createDocument(SavedItem::find(21)));
+    dd($client->get());*/
     return 'pek';
 });
 
