@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Save\Enums\RenderMode;
+use App\Modules\Vault\Enums\RenderMode;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
