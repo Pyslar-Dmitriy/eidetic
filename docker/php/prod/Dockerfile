@@ -10,8 +10,12 @@ RUN apk add --no-cache \
     libzip-dev \
     postgresql-dev \
     postgresql-client \
-    linux-headers \
-    $PHPIZE_DEPS
+    linux-headers
+
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && apk del .build-deps
 
 RUN docker-php-ext-configure intl \
  && docker-php-ext-install -j$(nproc) \
@@ -22,9 +26,7 @@ RUN docker-php-ext-configure intl \
     opcache
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/99-laravel.ini
 
 WORKDIR /var/www/html
-
 CMD ["php-fpm", "-F"]
