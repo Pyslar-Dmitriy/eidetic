@@ -10,7 +10,6 @@ use Exception;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class AnalyzeSavedItemJob implements ShouldQueue
 {
@@ -33,9 +32,9 @@ class AnalyzeSavedItemJob implements ShouldQueue
 
             DB::commit();
         } catch (Exception $exception) {
-            Log::error($exception->getMessage());
             DB::rollBack();
             $savedItem->update(['analysis_status' => AnalysisStatus::FAILED]);
+            report($exception);
 
             return;
         }

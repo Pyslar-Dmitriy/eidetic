@@ -20,6 +20,15 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        \Sentry\Laravel\Integration::handles($exceptions);
+
+        $exceptions->dontReport([
+            ValidationException::class,
+            AuthenticationException::class,
+            AuthorizationException::class,
+            ModelNotFoundException::class,
+        ]);
+
         $exceptions->renderable(function (ValidationException $e, $request): JsonResponse {
             return response()->json([
                 'message' => 'Validation failed',
