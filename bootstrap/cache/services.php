@@ -33,8 +33,10 @@
     29 => 'NunoMaduro\\Collision\\Adapters\\Laravel\\CollisionServiceProvider',
     30 => 'Termwind\\Laravel\\TermwindServiceProvider',
     31 => 'Prism\\Prism\\PrismServiceProvider',
-    32 => 'App\\Providers\\AppServiceProvider',
-    33 => 'App\\Modules\\Search\\SearchEngineServiceProvider',
+    32 => 'Sentry\\Laravel\\ServiceProvider',
+    33 => 'Sentry\\Laravel\\Tracing\\ServiceProvider',
+    34 => 'App\\Providers\\AppServiceProvider',
+    35 => 'App\\Modules\\Search\\SearchEngineServiceProvider',
   ),
   'eager' => 
   array (
@@ -55,7 +57,9 @@
     14 => 'NunoMaduro\\Collision\\Adapters\\Laravel\\CollisionServiceProvider',
     15 => 'Termwind\\Laravel\\TermwindServiceProvider',
     16 => 'Prism\\Prism\\PrismServiceProvider',
-    17 => 'App\\Providers\\AppServiceProvider',
+    17 => 'Sentry\\Laravel\\ServiceProvider',
+    18 => 'Sentry\\Laravel\\Tracing\\ServiceProvider',
+    19 => 'App\\Providers\\AppServiceProvider',
   ),
   'deferred' => 
   array (

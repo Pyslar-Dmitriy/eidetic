@@ -48,6 +48,7 @@ services:
       - "${DB_FORWARD_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-glitchtip.sql:/docker-entrypoint-initdb.d/init-glitchtip.sql:ro
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-app} -d ${DB_DATABASE:-app}" ]
       interval: 5s
@@ -112,6 +113,48 @@ services:
       - OPENSEARCH_SSL_VERIFICATIONMODE=none
     ports:
       - "${OPENSEARCH_DASHBOARDS_PORT:-5601}:5601"
+    networks:
+      - eidetic
+
+  glitchtip:
+    image: glitchtip/glitchtip
+    container_name: eidetic_glitchtip
+    restart: unless-stopped
+    command: sh -c "./bin/run-migrate.sh && ./bin/run-web.sh"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${DB_USERNAME:-laravel}:${DB_PASSWORD:-secret}@postgres:5432/glitchtip
+      REDIS_URL: redis://redis:6379
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:-change-me-in-production}
+      EMAIL_URL: ${GLITCHTIP_EMAIL_URL:-consolemail://}
+      GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://localhost:8086}
+      DEFAULT_FROM_EMAIL: ${GLITCHTIP_FROM_EMAIL:-glitchtip@example.com}
+    ports:
+      - "${GLITCHTIP_PORT:-8086}:8000"
+    networks:
+      - eidetic
+
+  glitchtip-worker:
+    image: glitchtip/glitchtip
+    container_name: eidetic_glitchtip-worker
+    restart: unless-stopped
+    command: ./bin/run-celery-with-beat.sh
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${DB_USERNAME:-laravel}:${DB_PASSWORD:-secret}@postgres:5432/glitchtip
+      REDIS_URL: redis://redis:6379
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:-change-me-in-production}
+      EMAIL_URL: ${GLITCHTIP_EMAIL_URL:-consolemail://}
+      GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://localhost:8086}
+      DEFAULT_FROM_EMAIL: ${GLITCHTIP_FROM_EMAIL:-glitchtip@example.com}
     networks:
       - eidetic
 
