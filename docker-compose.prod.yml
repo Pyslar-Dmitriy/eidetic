@@ -22,18 +22,18 @@ services:
     networks:
       - eidetic
 
-  queue:
+  horizon:
     build:
       context: .
       dockerfile: docker/php/prod/Dockerfile
-    container_name: eidetic_queue
+    container_name: eidetic_horizon
     working_dir: /var/www/html
     restart: unless-stopped
     env_file:
       - .env
     volumes:
       - ./:/var/www/html:delegated
-    command: ["sh", "-lc", "php artisan queue:work --sleep=1 --tries=3 --timeout=120"]
+    command: ["sh", "-lc", "php artisan horizon"]
     depends_on:
       app:
         condition: service_started

@@ -20,7 +20,11 @@ RUN docker-php-ext-configure intl \
     mbstring \
     zip \
     intl \
-    opcache
+    opcache \
+    pcntl
+
+RUN pecl install redis \
+ && docker-php-ext-enable redis
 
 RUN pecl install xdebug \
  && docker-php-ext-enable xdebug
