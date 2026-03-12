@@ -23,6 +23,25 @@ services:
     networks:
       - eidetic
 
+  horizon:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: eidetic_horizon
+    working_dir: /var/www/html
+    env_file:
+      - .env
+    volumes:
+      - ./:/var/www/html:delegated
+    command: ["sh", "-lc", "php artisan horizon"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - eidetic
+
   nginx:
     image: nginx:1.27-alpine
     container_name: eidetic_nginx

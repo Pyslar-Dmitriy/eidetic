@@ -1,9 +1,7 @@
 <?php
 
-use App\Modules\Search\SearchEngineServiceProvider;
-use App\Providers\AppServiceProvider;
-
 return [
-    AppServiceProvider::class,
-    SearchEngineServiceProvider::class,
+    App\Modules\Search\SearchEngineServiceProvider::class,
+    App\Providers\AppServiceProvider::class,
+    App\Providers\HorizonServiceProvider::class,
 ];

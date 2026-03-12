@@ -23,7 +23,8 @@ RUN docker-php-ext-configure intl \
     mbstring \
     zip \
     intl \
-    opcache
+    opcache \
+    pcntl
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/99-laravel.ini
