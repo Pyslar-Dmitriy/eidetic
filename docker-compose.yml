@@ -8,8 +8,6 @@ services:
     working_dir: /var/www/html
     environment:
       PHP_IDE_CONFIG: "serverName=Eidetic"
-    env_file:
-      - .env
     volumes:
       - ./:/var/www/html:delegated
       - ./docker/php/xdebug.ini:/usr/local/etc/php/conf.d/20-xdebug.ini:ro
@@ -29,8 +27,6 @@ services:
       dockerfile: docker/php/Dockerfile
     container_name: eidetic_horizon
     working_dir: /var/www/html
-    env_file:
-      - .env
     volumes:
       - ./:/var/www/html:delegated
     command: ["sh", "-lc", "php artisan horizon"]

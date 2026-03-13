@@ -6,9 +6,7 @@ use App\Modules\Vault\Models\SavedItem;
 
 final readonly class SearchDocumentDTO
 {
-    public function __construct(private SavedItem $savedItem)
-    {
-    }
+    public function __construct(private SavedItem $savedItem) {}
 
     public function toArray(): array
     {
@@ -32,10 +30,10 @@ final readonly class SearchDocumentDTO
             'content_hash' => $item->content_hash,
             'content' => $item->source?->content ? mb_substr($item->source->content, 0, 50000) : null,
 
-            'keyphrases'              => $item->analysis_payload['keyphrases'] ?? [],
-            'tag_names'               => $item->tags->pluck('name')->values()->all(),
-            'tag_names_original'      => $item->tags->pluck('name_original')->values()->all(),
-            'category_names'          => $item->categories->pluck('name')->values()->all(),
+            'keyphrases' => $item->analysis_payload['keyphrases'] ?? [],
+            'tag_names' => $item->tags->pluck('name')->values()->all(),
+            'tag_names_original' => $item->tags->pluck('name_original')->values()->all(),
+            'category_names' => $item->categories->pluck('name')->values()->all(),
             'category_names_original' => $item->categories->pluck('name_original')->values()->all(),
 
             'tags' => $item->tags->pluck('slug')->values()->all(),
