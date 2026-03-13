@@ -23,7 +23,7 @@ Tests use SQLite in-memory DB — no Docker required for tests.
 
 ## Architecture
 
-This is a **Laravel 12 API** (PHP 8.2+) with no frontend beyond Vite-compiled assets. Authentication uses Laravel Sanctum (token-based). The codebase is structured as **domain modules** under `app/Modules/`, not standard Laravel directories.
+This is a **Laravel 12 API** (PHP 8.2+) with no frontend beyond Vite-compiled assets. Authentication uses Laravel Sanctum (token-based). The codebase is structured as **domain modules** under `app/Modules/`, not standard Laravel directories. Modules should communicate with each other only via actions.
 
 ## Main idea of the project
 

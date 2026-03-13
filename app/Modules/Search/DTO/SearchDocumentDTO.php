@@ -13,7 +13,7 @@ final readonly class SearchDocumentDTO
     public function toArray(): array
     {
         $item = $this->savedItem;
-        $item->loadMissing(['tags:id,slug', 'categories:id,slug', 'source:id,content']);
+        $item->loadMissing(['tags:id,slug,name,name_original', 'categories:id,slug,name,name_original', 'source:id,content']);
 
         return [
             'id' => $item->id,
@@ -31,6 +31,12 @@ final readonly class SearchDocumentDTO
 
             'content_hash' => $item->content_hash,
             'content' => $item->source?->content ? mb_substr($item->source->content, 0, 50000) : null,
+
+            'keyphrases'              => $item->analysis_payload['keyphrases'] ?? [],
+            'tag_names'               => $item->tags->pluck('name')->values()->all(),
+            'tag_names_original'      => $item->tags->pluck('name_original')->values()->all(),
+            'category_names'          => $item->categories->pluck('name')->values()->all(),
+            'category_names_original' => $item->categories->pluck('name_original')->values()->all(),
 
             'tags' => $item->tags->pluck('slug')->values()->all(),
             'categories' => $item->categories->pluck('slug')->values()->all(),
