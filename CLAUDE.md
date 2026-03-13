@@ -25,6 +25,17 @@ Tests use SQLite in-memory DB — no Docker required for tests.
 
 This is a **Laravel 12 API** (PHP 8.2+) with no frontend beyond Vite-compiled assets. Authentication uses Laravel Sanctum (token-based). The codebase is structured as **domain modules** under `app/Modules/`, not standard Laravel directories.
 
+## Main idea of the project
+
+This API is aimed at providing a simple and efficient way to save and analyze content for later search.
+The search will be carried out using ordinary human phrases, not keywords, that is, it will be carried out according to meaning.
+Search should support multiple languages. So that the user speaks one language, saves in a second, and can find in a third.
+The pivot language is English – every saved item will be translated into English.
+
+**Save time:** original text → English translation → English analysis (summary, tags, etc.) → English embeddings → OpenSearch index
+
+**Search time:** user phrase (any language) → translate to English → embed → vector search against English embeddings → return original `SavedItem` records (with original-language content)
+
 ### Module structure
 
 ```
