@@ -30,7 +30,7 @@ class ContentAnalysisAgent implements Agent, HasStructuredOutput
             'If the content is illegible/lacks information, set needs_review=true and lower confidence.',
             'Generate a title in the language of the content that is concise and descriptive and set it in the title_original field.',
             'Same title but in english set in the title field.',
-            'Provide 5–15 keyphrases from the content (names, terms, places, products). Use original language.',
+            'Provide 5–15 keyphrases from the content (names, terms, places, products). Use English.',
             'Do not guess unknown specifics (names, dates, locations). If not clearly present, omit them or set needs_review=true.',
         ];
 
