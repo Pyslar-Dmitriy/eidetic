@@ -14,9 +14,7 @@ class IndexSavedItemJob implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(private SavedItem $savedItem)
-    {
-    }
+    public function __construct(private SavedItem $savedItem) {}
 
     public function handle(Client $client, SearchDocumentIndexedAction $action): void
     {
@@ -28,6 +26,7 @@ class IndexSavedItemJob implements ShouldQueue
                 'index' => $index,
                 'id' => $item->getKey(),
             ]);
+
             return;
         }
 
