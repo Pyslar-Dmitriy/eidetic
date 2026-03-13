@@ -39,7 +39,8 @@ class SavedItem extends Model
     ];
 
     protected $casts = [
-        'source_type' => SourceType::class,
+        'source_type'      => SourceType::class,
+        'analysis_payload' => 'array',
     ];
 
     public function user(): BelongsTo

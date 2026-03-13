@@ -3,6 +3,7 @@
 namespace App\Modules\Extractor\Jobs;
 
 use App\Modules\Extractor\Services\LLMService;
+use App\Modules\Search\Jobs\IndexSavedItemJob;
 use App\Modules\Vault\Actions\Internal\UpdateSavedItemWithReportData;
 use App\Modules\Vault\Enums\AnalysisStatus;
 use App\Modules\Vault\Models\SavedItem;
@@ -31,6 +32,7 @@ class AnalyzeSavedItemJob implements ShouldQueue
             $action->execute($savedItem, $report);
 
             DB::commit();
+            IndexSavedItemJob::dispatch($savedItem);
         } catch (Exception $exception) {
             DB::rollBack();
             $savedItem->update(['analysis_status' => AnalysisStatus::FAILED]);
