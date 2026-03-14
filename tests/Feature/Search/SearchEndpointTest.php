@@ -4,6 +4,7 @@ namespace Tests\Feature\Search;
 
 use App\Modules\Search\DTO\SearchQueryDTO;
 use App\Modules\Search\Interfaces\SearchEngineInterface;
+use App\Modules\Search\Services\EmbeddingService;
 use App\Modules\Search\Services\QueryTranslationService;
 use App\Modules\Search\Services\TranslationResult;
 use App\Modules\Vault\Models\SavedItem;
@@ -13,6 +14,14 @@ use Tests\TestCase;
 class SearchEndpointTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->mock(EmbeddingService::class)
+            ->shouldReceive('generate')
+            ->andReturn(array_fill(0, 3072, 0.0));
+    }
 
     private function makeUser(): \App\Modules\Auth\Models\User
     {

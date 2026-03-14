@@ -5,7 +5,7 @@ namespace App\Modules\Search\Services;
 use App\Modules\Search\Agents\QueryTranslationAgent;
 use Illuminate\Support\Facades\Cache;
 
-readonly class QueryTranslationService
+class QueryTranslationService
 {
     public function __construct(private LanguageDetectorInterface $detector) {}
 
