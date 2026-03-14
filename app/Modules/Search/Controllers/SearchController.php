@@ -11,6 +11,7 @@ use App\Modules\Vault\Models\SavedItem;
 use App\Modules\Vault\Resources\SavedItemResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Log;
 
 class SearchController
 {
@@ -26,6 +27,12 @@ class SearchController
 
         $translation = $this->translationService->translate($rawDto->getQuery());
 
+        Log::debug('Search translation', [
+            'raw' => $rawDto->getQuery(),
+            'detected_language' => $translation->detectedLanguage,
+            'translated' => $translation->translatedQuery,
+        ]);
+
         $embedding = null;
         try {
             $embedding = $this->embeddingService->generate($translation->translatedQuery);
@@ -39,6 +46,7 @@ class SearchController
             page: $rawDto->getPage(),
             perPage: $rawDto->getPerPage(),
             embedding: $embedding,
+            excludeNeedsReview: $rawDto->getExcludeNeedsReview(),
         );
 
         $result = $this->searchEngine->search($dto);

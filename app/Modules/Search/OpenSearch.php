@@ -7,6 +7,7 @@ use App\Modules\Search\DTO\SearchQueryDTO;
 use App\Modules\Search\Interfaces\SearchEngineInterface;
 use App\Modules\Vault\Models\SavedItem;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
 use OpenSearch\Client;
 
 class OpenSearch implements SearchEngineInterface
@@ -57,6 +58,9 @@ class OpenSearch implements SearchEngineInterface
                         'tags' => ['type' => 'keyword'],
                         'categories' => ['type' => 'keyword'],
 
+                        // analysis quality
+                        'needs_review' => ['type' => 'boolean'],
+
                         // timestamps
                         'created_at' => ['type' => 'date'],
                         'updated_at' => ['type' => 'date'],
@@ -87,7 +91,7 @@ class OpenSearch implements SearchEngineInterface
                 'phase_results_processors' => [
                     [
                         'normalization-processor' => [
-                            'normalization' => ['technique' => 'min_max'],
+                            'normalization' => ['technique' => 'l2'],
                             'combination' => [
                                 'technique' => 'arithmetic_mean',
                                 'parameters' => ['weights' => [0.3, 0.7]],
@@ -110,9 +114,15 @@ class OpenSearch implements SearchEngineInterface
         ]);
     }
 
-    public function updateDocument()
+    public function updateDocument(SavedItem $item): void
     {
-        // TODO: Implement updateDocument() method.
+        $this->client->index([
+            'index' => $this->index,
+            'id' => $item->getKey(),
+            'body' => (new SearchDocumentDTO($item))->toArray(),
+            'routing' => $item->user_id,
+            'refresh' => false,
+        ]);
     }
 
     public function deleteDocument(int $id): void
@@ -125,6 +135,14 @@ class OpenSearch implements SearchEngineInterface
 
     public function search(SearchQueryDTO $query): array
     {
+        $filters = [
+            ['term' => ['user_id' => (string) $query->getUserId()]],
+        ];
+
+        if ($query->getExcludeNeedsReview()) {
+            $filters[] = ['term' => ['needs_review' => false]];
+        }
+
         $bm25Query = [
             'bool' => [
                 'should' => [
@@ -155,16 +173,19 @@ class OpenSearch implements SearchEngineInterface
                     ],
                 ],
                 'minimum_should_match' => 1,
-                'filter' => [
-                    ['term' => ['user_id' => (string) $query->getUserId()]],
-                ],
+                'filter' => $filters,
             ],
         ];
 
+        // Fetch enough results to cover score-filtered pagination.
+        // min_score on the search body does not apply to pipeline-normalized scores,
+        // so we over-fetch, filter by score in PHP, then paginate here.
+        $fetchSize = min(max($query->getPerPage() * 20, 100), 500);
+
         $body = [
             '_source' => false,
-            'from' => ($query->getPage() - 1) * $query->getPerPage(),
-            'size' => $query->getPerPage(),
+            'from' => 0,
+            'size' => $fetchSize,
         ];
 
         if ($query->getEmbedding() !== null) {
@@ -179,9 +200,9 @@ class OpenSearch implements SearchEngineInterface
                             'knn' => [
                                 'embedding' => [
                                     'vector' => $query->getEmbedding(),
-                                    'k' => $query->getPerPage() * 5,
+                                    'k' => max(20, $query->getPerPage() + 10),
                                     'filter' => [
-                                        'term' => ['user_id' => (string) $query->getUserId()],
+                                        'bool' => ['must' => $filters],
                                     ],
                                 ],
                             ],
@@ -199,9 +220,31 @@ class OpenSearch implements SearchEngineInterface
             'body' => $body,
         ]);
 
+        Log::debug('Search hits', [
+            'total_hits' => count($hits['hits']['hits']),
+            'hits' => array_map(
+                fn ($h) => ['id' => $h['_id'], 'score' => $h['_score']],
+                $hits['hits']['hits'],
+            ),
+        ]);
+
+        // PHP-side score filtering: min_score from config is applied here because
+        // the hybrid search pipeline normalises scores independently and the
+        // top-level min_score request parameter is not applied to those results.
+        $minScore = Config::float('opensearch.min_score');
+        $filtered = array_values(
+            array_filter(
+                $hits['hits']['hits'],
+                fn ($h) => $h['_score'] >= $minScore,
+            )
+        );
+
+        $offset = ($query->getPage() - 1) * $query->getPerPage();
+        $page = array_slice($filtered, $offset, $query->getPerPage());
+
         return [
-            'ids' => array_map(fn ($h) => (int) $h['_id'], $hits['hits']['hits']),
-            'total' => $hits['hits']['total']['value'],
+            'ids' => array_map(fn ($h) => (int) $h['_id'], $page),
+            'total' => count($filtered),
         ];
     }
 

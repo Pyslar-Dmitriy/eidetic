@@ -10,6 +10,7 @@ final readonly class SearchQueryDTO
         private int $page,
         private int $perPage,
         private ?array $embedding = null,
+        private bool $excludeNeedsReview = false,
     ) {}
 
     public function getQuery(): string
@@ -35,5 +36,10 @@ final readonly class SearchQueryDTO
     public function getEmbedding(): ?array
     {
         return $this->embedding;
+    }
+
+    public function getExcludeNeedsReview(): bool
+    {
+        return $this->excludeNeedsReview;
     }
 }

@@ -2,7 +2,9 @@
 
 namespace App\Modules\Search\DTO;
 
+use App\Modules\Vault\Enums\AnalysisStatus;
 use App\Modules\Vault\Models\SavedItem;
+use Illuminate\Support\Facades\Config;
 
 final readonly class SearchDocumentDTO
 {
@@ -12,6 +14,21 @@ final readonly class SearchDocumentDTO
     {
         $item = $this->savedItem;
         $item->loadMissing(['tags:id,slug,name,name_original', 'categories:id,slug,name,name_original', 'source:id,content']);
+
+        $payload = $item->analysis_payload ?? [];
+        $minConfidence = Config::float('opensearch.min_confidence', 0.6);
+
+        [$tagNames, $tagNamesOriginal] = $this->filteredNames(
+            $payload['tags'] ?? null,
+            $item->tags->map(fn ($t) => ['name' => $t->name, 'name_original' => $t->name_original])->all(),
+            $minConfidence,
+        );
+
+        [$categoryNames, $categoryNamesOriginal] = $this->filteredNames(
+            $payload['categories'] ?? null,
+            $item->categories->map(fn ($c) => ['name' => $c->name, 'name_original' => $c->name_original])->all(),
+            $minConfidence,
+        );
 
         return [
             'id' => $item->id,
@@ -30,19 +47,48 @@ final readonly class SearchDocumentDTO
             'content_hash' => $item->content_hash,
             'content' => $item->source?->content ? mb_substr($item->source->content, 0, 50000) : null,
 
-            'keyphrases' => $item->analysis_payload['keyphrases'] ?? [],
-            'tag_names' => $item->tags->pluck('name')->values()->all(),
-            'tag_names_original' => $item->tags->pluck('name_original')->values()->all(),
-            'category_names' => $item->categories->pluck('name')->values()->all(),
-            'category_names_original' => $item->categories->pluck('name_original')->values()->all(),
+            'keyphrases' => $payload['keyphrases'] ?? [],
+            'tag_names' => $tagNames,
+            'tag_names_original' => $tagNamesOriginal,
+            'category_names' => $categoryNames,
+            'category_names_original' => $categoryNamesOriginal,
 
             'tags' => $item->tags->pluck('slug')->values()->all(),
             'categories' => $item->categories->pluck('slug')->values()->all(),
+
+            'needs_review' => $item->analysis_status === AnalysisStatus::NEEDS_REVIEW,
 
             'embedding' => $item->embedding,
 
             'created_at' => $item->created_at?->toAtomString(),
             'updated_at' => $item->updated_at?->toAtomString(),
+        ];
+    }
+
+    /**
+     * Returns [names[], names_original[]] filtered by confidence threshold.
+     * Falls back to $fallback when the payload array is absent (legacy items without confidence data).
+     *
+     * @param  array<array{name: string, name_original: string, confidence?: float}>|null  $payloadEntries
+     * @param  array<array{name: string, name_original: string}>  $fallback
+     */
+    private function filteredNames(?array $payloadEntries, array $fallback, float $minConfidence): array
+    {
+        if ($payloadEntries === null) {
+            return [
+                array_column($fallback, 'name'),
+                array_column($fallback, 'name_original'),
+            ];
+        }
+
+        $filtered = array_filter(
+            $payloadEntries,
+            fn ($entry) => ($entry['confidence'] ?? 1.0) >= $minConfidence,
+        );
+
+        return [
+            array_values(array_column($filtered, 'name')),
+            array_values(array_column($filtered, 'name_original')),
         ];
     }
 }

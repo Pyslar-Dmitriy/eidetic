@@ -29,7 +29,7 @@ class QueryTranslationAgent implements Agent, HasStructuredOutput
     public function schema(JsonSchema $schema): array
     {
         return [
-            'language'   => $schema->string()->min(2)->max(2)->pattern('^[a-z]{2}$')->required(),
+            'language' => $schema->string()->min(2)->max(2)->pattern('^[a-z]{2}$')->required(),
             'translated' => $schema->string()->min(1)->max(512)->required(),
         ];
     }
