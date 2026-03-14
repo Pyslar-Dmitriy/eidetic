@@ -2,8 +2,10 @@
 
 namespace App\Modules\Search\Controllers;
 
+use App\Modules\Search\DTO\SearchQueryDTO;
 use App\Modules\Search\Interfaces\SearchEngineInterface;
 use App\Modules\Search\Requests\SearchRequest;
+use App\Modules\Search\Services\QueryTranslationService;
 use App\Modules\Vault\Models\SavedItem;
 use App\Modules\Vault\Resources\SavedItemResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -11,11 +13,23 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class SearchController
 {
-    public function __construct(private SearchEngineInterface $searchEngine) {}
+    public function __construct(
+        private SearchEngineInterface $searchEngine,
+        private QueryTranslationService $translationService,
+    ) {}
 
     public function __invoke(SearchRequest $request): AnonymousResourceCollection
     {
-        $dto = $request->getDTO();
+        $rawDto = $request->getDTO();
+
+        $translation = $this->translationService->translate($rawDto->getQuery());
+
+        $dto = new SearchQueryDTO(
+            query: $translation->translatedQuery,
+            userId: $rawDto->getUserId(),
+            page: $rawDto->getPage(),
+            perPage: $rawDto->getPerPage(),
+        );
 
         $result = $this->searchEngine->search($dto);
         $ids = $result['ids'];
@@ -35,6 +49,7 @@ class SearchController
             ['path' => $request->url(), 'query' => $request->query()]
         );
 
-        return SavedItemResource::collection($paginator);
+        return SavedItemResource::collection($paginator)
+            ->additional(['detected_language' => $translation->detectedLanguage]);
     }
 }

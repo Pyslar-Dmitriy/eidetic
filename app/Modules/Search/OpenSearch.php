@@ -123,7 +123,6 @@ class OpenSearch implements SearchEngineInterface
                                         'summary^2',
                                         'tag_names^1.5',
                                         'category_names^1.5',
-                                        'content^1',
                                     ],
                                 ],
                             ],

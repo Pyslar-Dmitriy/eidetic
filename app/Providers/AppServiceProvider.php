@@ -6,6 +6,8 @@ use App\Modules\Extractor\Services\LLMService;
 use App\Modules\Extractor\Services\OpenAIService;
 use App\Modules\Search\Interfaces\SearchEngineInterface;
 use App\Modules\Search\OpenSearch;
+use App\Modules\Search\Services\LanguageDetectorInterface;
+use App\Modules\Search\Services\PatrickschurLanguageDetector;
 use App\Modules\Vault\Models\Text;
 use App\Modules\Vault\Interfaces\VaultInterface;
 use App\Modules\Vault\Vault;
@@ -22,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
 
         //Search
         SearchEngineInterface::class => OpenSearch::class,
+        LanguageDetectorInterface::class => PatrickschurLanguageDetector::class,
     ];
 
     /**

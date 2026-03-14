@@ -15,6 +15,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
         "opensearch-project/opensearch-php": "^2.5",
+        "patrickschur/language-detection": "^5.3",
         "sentry/sentry-laravel": "^4.21"
     },
     "require-dev": {

@@ -4,6 +4,8 @@ namespace Tests\Feature\Search;
 
 use App\Modules\Search\DTO\SearchQueryDTO;
 use App\Modules\Search\Interfaces\SearchEngineInterface;
+use App\Modules\Search\Services\QueryTranslationService;
+use App\Modules\Search\Services\TranslationResult;
 use App\Modules\Vault\Models\SavedItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -31,6 +33,13 @@ class SearchEndpointTest extends TestCase
         ]);
     }
 
+    private function mockTranslation(string $lang, string $translated): void
+    {
+        $this->mock(QueryTranslationService::class)
+            ->shouldReceive('translate')
+            ->andReturn(new TranslationResult($lang, $translated));
+    }
+
     public function test_unauthenticated_request_returns_401(): void
     {
         $response = $this->getJson('/api/search?q=laravel');
@@ -52,6 +61,8 @@ class SearchEndpointTest extends TestCase
     {
         $user = $this->makeUser();
         $item = $this->makeSavedItem($user, 1);
+
+        $this->mockTranslation('en', 'laravel');
 
         $mock = $this->mock(SearchEngineInterface::class);
         $mock->shouldReceive('search')
@@ -75,6 +86,8 @@ class SearchEndpointTest extends TestCase
     {
         $user = $this->makeUser();
 
+        $this->mockTranslation('en', 'nothing');
+
         $mock = $this->mock(SearchEngineInterface::class);
         $mock->shouldReceive('search')
             ->once()
@@ -91,6 +104,8 @@ class SearchEndpointTest extends TestCase
     {
         $user = $this->makeUser();
 
+        $this->mockTranslation('en', 'php');
+
         $mock = $this->mock(SearchEngineInterface::class);
         $mock->shouldReceive('search')
             ->once()
@@ -105,5 +120,37 @@ class SearchEndpointTest extends TestCase
         $response = $this->actingAs($user)->getJson('/api/search?q=php&page=2&per_page=5');
 
         $response->assertStatus(200);
+    }
+
+    public function test_detected_language_is_present_in_response(): void
+    {
+        $user = $this->makeUser();
+
+        $this->mockTranslation('en', 'laravel');
+
+        $this->mock(SearchEngineInterface::class)
+            ->shouldReceive('search')
+            ->andReturn(['ids' => [], 'total' => 0]);
+
+        $response = $this->actingAs($user)->getJson('/api/search?q=laravel');
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('detected_language', 'en');
+    }
+
+    public function test_non_english_detected_language_is_forwarded_in_response(): void
+    {
+        $user = $this->makeUser();
+
+        $this->mockTranslation('ru', 'machine learning');
+
+        $this->mock(SearchEngineInterface::class)
+            ->shouldReceive('search')
+            ->andReturn(['ids' => [], 'total' => 0]);
+
+        $response = $this->actingAs($user)->getJson('/api/search?q=%D0%BC%D0%B0%D1%88%D0%B8%D0%BD%D0%BD%D0%BE%D0%B5+%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5');
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('detected_language', 'ru');
     }
 }
