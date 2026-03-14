@@ -28,6 +28,7 @@ class SavedItem extends Model
         'analysis_status',
         'analyzed_at',
         'analysis_payload',
+        'embedding',
         'index_status',
         'indexed_at',
         'index_error',
@@ -41,6 +42,7 @@ class SavedItem extends Model
     protected $casts = [
         'source_type'      => SourceType::class,
         'analysis_payload' => 'array',
+        'embedding'        => 'array',
     ];
 
     public function user(): BelongsTo

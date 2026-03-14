@@ -39,6 +39,8 @@ final readonly class SearchDocumentDTO
             'tags' => $item->tags->pluck('slug')->values()->all(),
             'categories' => $item->categories->pluck('slug')->values()->all(),
 
+            'embedding' => $item->embedding,
+
             'created_at' => $item->created_at?->toAtomString(),
             'updated_at' => $item->updated_at?->toAtomString(),
         ];

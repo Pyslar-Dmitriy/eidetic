@@ -3,6 +3,7 @@
 namespace App\Modules\Search\Jobs;
 
 use App\Modules\Search\DTO\SearchDocumentDTO;
+use App\Modules\Search\Services\EmbeddingService;
 use App\Modules\Vault\Actions\External\SearchDocumentIndexedAction;
 use App\Modules\Vault\Models\SavedItem;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -16,7 +17,7 @@ class IndexSavedItemJob implements ShouldQueue
 
     public function __construct(private SavedItem $savedItem) {}
 
-    public function handle(Client $client, SearchDocumentIndexedAction $action): void
+    public function handle(Client $client, SearchDocumentIndexedAction $action, EmbeddingService $embeddingService): void
     {
         $item = $this->savedItem;
         $index = Config::string('opensearch.index');
@@ -28,6 +29,14 @@ class IndexSavedItemJob implements ShouldQueue
             ]);
 
             return;
+        }
+
+        $item->loadMissing(['tags:id,slug,name,name_original', 'categories:id,slug,name,name_original', 'source:id,content']);
+
+        if (is_null($item->embedding)) {
+            $embedding = $embeddingService->generate($embeddingService->buildText($item));
+            $item->embedding = $embedding;
+            $item->save();
         }
 
         $client->index([

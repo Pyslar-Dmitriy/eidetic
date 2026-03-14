@@ -110,6 +110,7 @@ return [
             'key' => env('OPENAI_API_KEY'),
             'models' => [
                 'text' => ['default' => env('OPENAI_MODEL', 'gpt-5-mini')],
+                'embeddings' => ['default' => env('OPENAI_EMBEDDING_MODEL', 'text-embedding-3-large')],
             ],
         ],
 

@@ -5,6 +5,7 @@ namespace App\Modules\Search\Controllers;
 use App\Modules\Search\DTO\SearchQueryDTO;
 use App\Modules\Search\Interfaces\SearchEngineInterface;
 use App\Modules\Search\Requests\SearchRequest;
+use App\Modules\Search\Services\EmbeddingService;
 use App\Modules\Search\Services\QueryTranslationService;
 use App\Modules\Vault\Models\SavedItem;
 use App\Modules\Vault\Resources\SavedItemResource;
@@ -16,6 +17,7 @@ class SearchController
     public function __construct(
         private SearchEngineInterface $searchEngine,
         private QueryTranslationService $translationService,
+        private EmbeddingService $embeddingService,
     ) {}
 
     public function __invoke(SearchRequest $request): AnonymousResourceCollection
@@ -24,11 +26,19 @@ class SearchController
 
         $translation = $this->translationService->translate($rawDto->getQuery());
 
+        $embedding = null;
+        try {
+            $embedding = $this->embeddingService->generate($translation->translatedQuery);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         $dto = new SearchQueryDTO(
             query: $translation->translatedQuery,
             userId: $rawDto->getUserId(),
             page: $rawDto->getPage(),
             perPage: $rawDto->getPerPage(),
+            embedding: $embedding,
         );
 
         $result = $this->searchEngine->search($dto);

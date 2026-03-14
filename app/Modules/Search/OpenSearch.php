@@ -61,10 +61,10 @@ class OpenSearch implements SearchEngineInterface
                         'created_at' => ['type' => 'date'],
                         'updated_at' => ['type' => 'date'],
 
-                        // future vector search (Phase 4) — field present but not yet populated
+                        // vector search — text-embedding-3-large (3072 dims)
                         'embedding' => [
                             'type' => 'knn_vector',
-                            'dimension' => 1536,
+                            'dimension' => 3072,
                             'method' => [
                                 'name' => 'hnsw',
                                 'space_type' => 'cosinesimil',
@@ -75,6 +75,28 @@ class OpenSearch implements SearchEngineInterface
                 ],
             ],
         ]);
+
+        // Create (or overwrite) the hybrid search pipeline at the cluster level.
+        // Weight order [0.3, 0.7] matches sub-query order in search(): [BM25, kNN].
+        $this->client->transport->performRequest(
+            'PUT',
+            '/_search/pipeline/hybrid-search-pipeline',
+            [],
+            [
+                'description' => 'Hybrid BM25 + kNN scoring pipeline',
+                'phase_results_processors' => [
+                    [
+                        'normalization-processor' => [
+                            'normalization' => ['technique' => 'min_max'],
+                            'combination' => [
+                                'technique' => 'arithmetic_mean',
+                                'parameters' => ['weights' => [0.3, 0.7]],
+                            ],
+                        ],
+                    ],
+                ],
+            ]
+        );
     }
 
     public function createDocument(SavedItem $item): void
@@ -103,49 +125,78 @@ class OpenSearch implements SearchEngineInterface
 
     public function search(SearchQueryDTO $query): array
     {
-        $hits = $this->client->search([
-            'index' => $this->index,
-            'routing' => (string) $query->getUserId(),
-            'body' => [
-                '_source' => false,
-                'from' => ($query->getPage() - 1) * $query->getPerPage(),
-                'size' => $query->getPerPage(),
-                'query' => [
-                    'bool' => [
-                        'should' => [
-                            [
-                                'multi_match' => [
-                                    'query' => $query->getQuery(),
-                                    'type' => 'best_fields',
-                                    'fields' => [
-                                        'keyphrases^5',
-                                        'title^4',
-                                        'summary^2',
-                                        'tag_names^1.5',
-                                        'category_names^1.5',
-                                    ],
-                                ],
-                            ],
-                            [
-                                'multi_match' => [
-                                    'query' => $query->getQuery(),
-                                    'type' => 'phrase_prefix',
-                                    'fields' => [
-                                        'keyphrases^3',
-                                        'title^2',
-                                        'tag_names',
-                                        'category_names',
-                                    ],
-                                ],
+        $bm25Query = [
+            'bool' => [
+                'should' => [
+                    [
+                        'multi_match' => [
+                            'query' => $query->getQuery(),
+                            'type' => 'best_fields',
+                            'fields' => [
+                                'keyphrases^5',
+                                'title^4',
+                                'summary^2',
+                                'tag_names^1.5',
+                                'category_names^1.5',
                             ],
                         ],
-                        'minimum_should_match' => 1,
-                        'filter' => [
-                            ['term' => ['user_id' => (string) $query->getUserId()]],
+                    ],
+                    [
+                        'multi_match' => [
+                            'query' => $query->getQuery(),
+                            'type' => 'phrase_prefix',
+                            'fields' => [
+                                'keyphrases^3',
+                                'title^2',
+                                'tag_names',
+                                'category_names',
+                            ],
                         ],
                     ],
                 ],
+                'minimum_should_match' => 1,
+                'filter' => [
+                    ['term' => ['user_id' => (string) $query->getUserId()]],
+                ],
             ],
+        ];
+
+        $body = [
+            '_source' => false,
+            'from' => ($query->getPage() - 1) * $query->getPerPage(),
+            'size' => $query->getPerPage(),
+        ];
+
+        if ($query->getEmbedding() !== null) {
+            $body['search_pipeline'] = 'hybrid-search-pipeline';
+            $body['query'] = [
+                'hybrid' => [
+                    'queries' => [
+                        // index 0 → weight 0.3 (BM25)
+                        $bm25Query,
+                        // index 1 → weight 0.7 (kNN)
+                        [
+                            'knn' => [
+                                'embedding' => [
+                                    'vector' => $query->getEmbedding(),
+                                    'k' => $query->getPerPage() * 5,
+                                    'filter' => [
+                                        'term' => ['user_id' => (string) $query->getUserId()],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ];
+        } else {
+            $body['query'] = $bm25Query;
+        }
+
+        $hits = $this->client->search([
+            'index' => $this->index,
+            'routing' => (string) $query->getUserId(),
+            'body' => $body,
         ]);
 
         return [
