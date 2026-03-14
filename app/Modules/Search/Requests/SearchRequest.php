@@ -19,6 +19,7 @@ class SearchRequest extends FormRequest
             'q' => ['required', 'string', 'min:1', 'max:512'],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'exclude_needs_review' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -29,6 +30,7 @@ class SearchRequest extends FormRequest
             userId: (int) Auth::id(),
             page: (int) $this->validated('page', 1),
             perPage: (int) $this->validated('per_page', 15),
+            excludeNeedsReview: (bool) $this->validated('exclude_needs_review', false),
         );
     }
 }

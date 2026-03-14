@@ -11,13 +11,15 @@ class QueryTranslationService
 
     public function translate(string $rawQuery): TranslationResult
     {
+        //TODO remove later. Temporary for real time results
+        Cache::flush();
         $lang = $this->detector->detect($rawQuery);
 
         if ($lang === 'en') {
             return new TranslationResult('en', $rawQuery);
         }
 
-        $cacheKey = 'qt:' . hash('sha256', strtolower($rawQuery));
+        $cacheKey = 'qt:'.hash('sha256', strtolower($rawQuery));
 
         /** @var array{language: string, translated: string}|null $cached */
         $cached = Cache::get($cacheKey);
@@ -26,7 +28,7 @@ class QueryTranslationService
             return new TranslationResult($cached['language'], $cached['translated']);
         }
 
-        $response = (new QueryTranslationAgent())->prompt($rawQuery)->toArray();
+        $response = (new QueryTranslationAgent)->prompt($rawQuery)->toArray();
 
         Cache::put($cacheKey, $response, now()->addDays(7));
 

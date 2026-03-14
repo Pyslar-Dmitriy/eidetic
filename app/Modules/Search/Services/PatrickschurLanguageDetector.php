@@ -7,6 +7,7 @@ use LanguageDetection\Language;
 class PatrickschurLanguageDetector implements LanguageDetectorInterface
 {
     private const MIN_WORD_COUNT = 1;
+
     private const MIN_CONFIDENCE = 0.45;
 
     private Language $detector;

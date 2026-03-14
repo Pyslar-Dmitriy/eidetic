@@ -11,7 +11,7 @@ interface SearchEngineInterface
 
     public function createDocument(SavedItem $item): void;
 
-    public function updateDocument();
+    public function updateDocument(SavedItem $item): void;
 
     public function deleteDocument(int $id): void;
 
