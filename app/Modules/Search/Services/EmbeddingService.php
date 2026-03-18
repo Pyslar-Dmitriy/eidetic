@@ -11,7 +11,11 @@ class EmbeddingService
 
     public function buildText(SavedItem $item): string
     {
+        $userKeywords = $item->user_keywords ? implode(', ', $item->user_keywords) : null;
+
         $parts = array_filter([
+            $item->user_description,
+            $userKeywords,
             $item->title,
             $item->summary,
             implode(', ', $item->analysis_payload['keyphrases'] ?? []),
