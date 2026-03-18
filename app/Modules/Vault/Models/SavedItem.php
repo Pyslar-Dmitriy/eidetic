@@ -3,6 +3,7 @@
 namespace App\Modules\Vault\Models;
 
 use App\Modules\Auth\Models\User;
+use App\Modules\Vault\Enums\AnalysisStatus;
 use App\Modules\Vault\Enums\SourceType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +23,8 @@ class SavedItem extends Model
         'title_original',
         'summary',
         'summary_original',
+        'user_description',
+        'user_keywords',
         'url',
         'language_original',
         'content_hash',
@@ -41,7 +44,9 @@ class SavedItem extends Model
 
     protected $casts = [
         'source_type'      => SourceType::class,
+        'analysis_status'  => AnalysisStatus::class,
         'analysis_payload' => 'array',
+        'user_keywords'    => 'array',
         'embedding'        => 'array',
     ];
 

@@ -2,8 +2,8 @@
 
 namespace App\Modules\Vault\Resources;
 
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 class SavedItemResource extends JsonResource
 {
@@ -12,28 +12,35 @@ class SavedItemResource extends JsonResource
         $sourceType = $this->source_type;
         $analysisStatus = $this->analysis_status;
 
-        //TODO Actualize, according to the latest state
         return [
-            'id' => $this->id,
+            'id'      => $this->id,
             'user_id' => $this->user_id,
 
             'source_type' => $sourceType instanceof \BackedEnum ? $sourceType->value : (string) $sourceType,
-            'source_id' => $this->source_id,
+            'source_id'   => $this->source_id,
 
-            'title' => $this->title,
-            'excerpt' => $this->excerpt,
-            'url' => $this->url,
-            'content_hash' => $this->content_hash,
+            'title'            => $this->title,
+            'title_original'   => $this->title_original,
+            'summary'          => $this->summary,
+            'summary_original' => $this->summary_original,
+            'url'              => $this->url,
+            'language_original' => $this->language_original,
+            'content_hash'     => $this->content_hash,
 
-            'analysis_status' => $analysisStatus,
+            'user_description' => $this->user_description,
+            'user_keywords'    => $this->user_keywords,
 
-            'tags' => $this->whenLoaded('tags', fn() => $this->tags->pluck('slug')->values()),
-            'categories' => $this->whenLoaded('categories', fn() => $this->categories->pluck('slug')->values()),
+            'analysis_status' => $analysisStatus instanceof \BackedEnum ? $analysisStatus->value : (string) $analysisStatus,
+            'index_status'    => $this->index_status,
 
-            'source' => $this->whenLoaded('source', fn() => $this->source),
+            'tags'       => $this->whenLoaded('tags', fn () => $this->tags->pluck('slug')->values()),
+            'categories' => $this->whenLoaded('categories', fn () => $this->categories->pluck('slug')->values()),
+            'source'     => $this->whenLoaded('source', fn () => $this->source),
 
-            'created_at' => $this->created_at?->toISOString(),
-            'updated_at' => $this->updated_at?->toISOString(),
+            'analyzed_at' => $this->analyzed_at?->toISOString(),
+            'indexed_at'  => $this->indexed_at?->toISOString(),
+            'created_at'  => $this->created_at?->toISOString(),
+            'updated_at'  => $this->updated_at?->toISOString(),
         ];
     }
 }
