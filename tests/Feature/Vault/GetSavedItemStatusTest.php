@@ -11,29 +11,6 @@ class GetSavedItemStatusTest extends TestCase
 {
     use RefreshDatabase;
 
-    private static int $seq = 0;
-
-    private function makeUser(): User
-    {
-        return User::create([
-            'name'     => 'Test User',
-            'email'    => 'test' . uniqid() . '@example.com',
-            'password' => bcrypt('password'),
-        ]);
-    }
-
-    private function makeSavedItem(User $user, array $overrides = []): SavedItem
-    {
-        return SavedItem::create(array_merge([
-            'user_id'         => $user->id,
-            'source_type'     => 'text',
-            'source_id'       => ++self::$seq,
-            'title'           => 'Test Item',
-            'analysis_status' => 'pending',
-            'index_status'    => 'pending',
-        ], $overrides));
-    }
-
     public function test_unauthenticated_request_returns_401(): void
     {
         $this->getJson('/api/saved-items/1/status')->assertStatus(401);
@@ -41,8 +18,8 @@ class GetSavedItemStatusTest extends TestCase
 
     public function test_returns_status_fields(): void
     {
-        $user = $this->makeUser();
-        $item = $this->makeSavedItem($user, [
+        $user = User::factory()->create();
+        $item = SavedItem::factory()->for($user)->create([
             'analysis_status' => 'done',
             'index_status'    => 'indexed',
         ]);
@@ -58,28 +35,27 @@ class GetSavedItemStatusTest extends TestCase
 
     public function test_analyzed_at_and_indexed_at_are_null_when_not_set(): void
     {
-        $user = $this->makeUser();
-        $item = $this->makeSavedItem($user);
+        $user = User::factory()->create();
+        $item = SavedItem::factory()->for($user)->create();
 
-        $response = $this->actingAs($user)->getJson("/api/saved-items/{$item->id}/status");
-
-        $response->assertStatus(200);
-        $response->assertJsonPath('analyzed_at', null);
-        $response->assertJsonPath('indexed_at', null);
+        $this->actingAs($user)->getJson("/api/saved-items/{$item->id}/status")
+            ->assertStatus(200)
+            ->assertJsonPath('analyzed_at', null)
+            ->assertJsonPath('indexed_at', null);
     }
 
     public function test_returns_404_for_nonexistent_item(): void
     {
-        $user = $this->makeUser();
+        $user = User::factory()->create();
 
         $this->actingAs($user)->getJson('/api/saved-items/99999/status')->assertStatus(404);
     }
 
     public function test_returns_404_for_another_users_item(): void
     {
-        $owner = $this->makeUser();
-        $other = $this->makeUser();
-        $item  = $this->makeSavedItem($owner);
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $item  = SavedItem::factory()->for($owner)->create();
 
         $this->actingAs($other)->getJson("/api/saved-items/{$item->id}/status")->assertStatus(404);
     }
