@@ -12,7 +12,7 @@ class QueryTranslationService
     public function translate(string $rawQuery): TranslationResult
     {
         //TODO remove later. Temporary for real time results
-        Cache::flush();
+        //Cache::flush();
         $lang = $this->detector->detect($rawQuery);
 
         if ($lang === 'en') {

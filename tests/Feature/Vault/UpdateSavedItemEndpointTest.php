@@ -13,29 +13,6 @@ class UpdateSavedItemEndpointTest extends TestCase
 {
     use RefreshDatabase;
 
-    private static int $seq = 0;
-
-    private function makeUser(): User
-    {
-        return User::create([
-            'name'     => 'Test User',
-            'email'    => 'test' . uniqid() . '@example.com',
-            'password' => bcrypt('password'),
-        ]);
-    }
-
-    private function makeSavedItem(User $user, array $overrides = []): SavedItem
-    {
-        return SavedItem::create(array_merge([
-            'user_id'      => $user->id,
-            'source_type'  => 'text',
-            'source_id'    => ++self::$seq,
-            'title'        => 'Test Item',
-            'embedding'    => array_fill(0, 3072, 0.1),
-            'index_status' => 'indexed',
-        ], $overrides));
-    }
-
     public function test_unauthenticated_request_returns_401(): void
     {
         $this->patchJson('/api/saved-items/1', [])->assertStatus(401);
@@ -45,8 +22,8 @@ class UpdateSavedItemEndpointTest extends TestCase
     {
         Queue::fake();
 
-        $user = $this->makeUser();
-        $item = $this->makeSavedItem($user);
+        $user = User::factory()->create();
+        $item = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create();
 
         $response = $this->actingAs($user)->patchJson("/api/saved-items/{$item->id}", [
             'user_description' => 'My notes',
@@ -61,8 +38,8 @@ class UpdateSavedItemEndpointTest extends TestCase
     {
         Queue::fake();
 
-        $user = $this->makeUser();
-        $item = $this->makeSavedItem($user);
+        $user = User::factory()->create();
+        $item = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create();
 
         $response = $this->actingAs($user)->patchJson("/api/saved-items/{$item->id}", [
             'user_keywords' => ['php', 'laravel'],
@@ -76,8 +53,8 @@ class UpdateSavedItemEndpointTest extends TestCase
     {
         Queue::fake();
 
-        $user = $this->makeUser();
-        $item = $this->makeSavedItem($user);
+        $user = User::factory()->create();
+        $item = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create();
 
         $response = $this->actingAs($user)->patchJson("/api/saved-items/{$item->id}", [
             'user_description' => 'Notes',
@@ -93,8 +70,8 @@ class UpdateSavedItemEndpointTest extends TestCase
     {
         Queue::fake();
 
-        $user = $this->makeUser();
-        $item = $this->makeSavedItem($user, [
+        $user = User::factory()->create();
+        $item = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create([
             'user_description' => 'Old desc',
             'user_keywords'    => ['old'],
         ]);
@@ -113,8 +90,8 @@ class UpdateSavedItemEndpointTest extends TestCase
     {
         Queue::fake();
 
-        $user = $this->makeUser();
-        $item = $this->makeSavedItem($user);
+        $user = User::factory()->create();
+        $item = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create();
 
         $this->actingAs($user)->patchJson("/api/saved-items/{$item->id}", [
             'user_description' => 'Changed',
@@ -127,8 +104,8 @@ class UpdateSavedItemEndpointTest extends TestCase
     {
         Queue::fake();
 
-        $user = $this->makeUser();
-        $item = $this->makeSavedItem($user, ['embedding' => array_fill(0, 3072, 0.5)]);
+        $user = User::factory()->create();
+        $item = SavedItem::factory()->for($user)->indexed()->withEmbedding(array_fill(0, 3072, 0.5))->create();
 
         $this->actingAs($user)->patchJson("/api/saved-items/{$item->id}", [
             'user_description' => 'Changed',
@@ -139,8 +116,8 @@ class UpdateSavedItemEndpointTest extends TestCase
 
     public function test_user_keywords_must_be_array(): void
     {
-        $user = $this->makeUser();
-        $item = $this->makeSavedItem($user);
+        $user = User::factory()->create();
+        $item = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create();
 
         $this->actingAs($user)
             ->patchJson("/api/saved-items/{$item->id}", ['user_keywords' => 'not-an-array'])
@@ -150,8 +127,8 @@ class UpdateSavedItemEndpointTest extends TestCase
 
     public function test_each_keyword_must_be_a_string(): void
     {
-        $user = $this->makeUser();
-        $item = $this->makeSavedItem($user);
+        $user = User::factory()->create();
+        $item = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create();
 
         $this->actingAs($user)
             ->patchJson("/api/saved-items/{$item->id}", ['user_keywords' => [123, true]])
@@ -161,7 +138,7 @@ class UpdateSavedItemEndpointTest extends TestCase
 
     public function test_returns_404_for_nonexistent_item(): void
     {
-        $user = $this->makeUser();
+        $user = User::factory()->create();
 
         $this->actingAs($user)
             ->patchJson('/api/saved-items/99999', ['user_description' => 'x'])
@@ -170,9 +147,9 @@ class UpdateSavedItemEndpointTest extends TestCase
 
     public function test_returns_404_for_another_users_item(): void
     {
-        $owner = $this->makeUser();
-        $other = $this->makeUser();
-        $item  = $this->makeSavedItem($owner);
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $item  = SavedItem::factory()->for($owner)->indexed()->withEmbedding()->create();
 
         $this->actingAs($other)
             ->patchJson("/api/saved-items/{$item->id}", ['user_description' => 'x'])
@@ -183,14 +160,13 @@ class UpdateSavedItemEndpointTest extends TestCase
     {
         Queue::fake();
 
-        $user = $this->makeUser();
-        $item = $this->makeSavedItem($user);
+        $user = User::factory()->create();
+        $item = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create();
 
-        $response = $this->actingAs($user)->patchJson("/api/saved-items/{$item->id}", [
+        $this->actingAs($user)->patchJson("/api/saved-items/{$item->id}", [
             'user_description' => 'Notes',
-        ]);
-
-        $response->assertStatus(200);
-        $response->assertJsonStructure(['data' => ['tags', 'categories', 'source']]);
+        ])
+            ->assertStatus(200)
+            ->assertJsonStructure(['data' => ['tags', 'categories', 'source']]);
     }
 }
