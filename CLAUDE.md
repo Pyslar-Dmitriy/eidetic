@@ -43,7 +43,7 @@ The pivot language is English – every saved item will be translated into Engli
 app/Modules/
 ├── Auth/          – User registration, login, Sanctum token management
 ├── Vault/         – Core domain: saving and managing user content (SavedItem)
-├── Extractor/     – LLM-based analysis of saved items (OpenAI)
+├── Extractor/     – LLM-based analysis of saved items (OpenAI) + DeepL translation service
 └── Search/        – OpenSearch indexing and querying
 ```
 
@@ -69,16 +69,16 @@ Each module owns its own Controllers, Models, DTOs, Actions, Jobs, Requests, Res
 - `DTO/AnalysisReport.php` — title, title_original, summary, summary_original, language, categories, tags, keyphrases, needs_review
 - `Jobs/AnalyzeSavedItemJob.php` — sets PROCESSING → calls LLMService → UpdateSavedItemWithReportData → dispatches IndexSavedItemJob; on failure sets FAILED
 - `Services/LLMService.php` (abstract), `OpenAIService.php`
+- `Services/TranslationService.php` (interface), `DeepLTranslationService.php` — translates arbitrary text/keyword arrays to English via DeepL API; used by Vault's UpdateSavedItemAction
 
 **Search/**
-- `Agents/QueryTranslationAgent.php` — translates query to English via LLM
 - `Controllers/SearchController.php`
 - `DTO/SearchDocumentDTO.php`, `SearchQueryDTO.php`
 - `Jobs/IndexSavedItemJob.php` — generates embedding if null, indexes in OpenSearch; handles soft-deleted items
 - `Requests/SearchRequest.php` — validates q (1–512 chars), page, per_page, exclude_needs_review
-- `Services/EmbeddingService.php` — builds embedding text from title+summary+keyphrases+tags+categories; 3072-dim via `text-embedding-3-large`
-- `Services/QueryTranslationService.php` — detects language, translates to English; caches 7 days
-- `Services/PatrickschurLanguageDetector.php` — fast n-gram short-circuit for ASCII English (returns null for non-ASCII/short/low-confidence → falls back to LLM)
+- `Services/EmbeddingService.php` — builds embedding text from user_description_en+user_keywords_en+title+summary+keyphrases+tags+categories; 3072-dim via `text-embedding-3-large`
+- `Services/QueryTranslationService.php` — English short-circuit via PatrickschurLanguageDetector, then DeepL API; caches 7 days
+- `Services/PatrickschurLanguageDetector.php` — fast n-gram short-circuit for ASCII English (returns null for non-ASCII/short/low-confidence → falls through to DeepL)
 - `OpenSearch.php` — hybrid BM25+kNN search (0.3/0.7 weights), cosine similarity, hnsw engine, min_score 0.3
 - `SearchEngineServiceProvider.php` — deferred provider, builds OpenSearch\Client from config
 
@@ -91,7 +91,7 @@ Each module owns its own Controllers, Models, DTOs, Actions, Jobs, Requests, Res
 
 ### Key models
 
-- **`SavedItem`** — central entity; `source_type`/`source_id` polymorphic relation (currently only `Text`); `analysis_status` (pending/processing/done/failed/needs_review) and `index_status` (pending/indexed) lifecycle fields; `embedding` (JSON, 3072-dim); `user_description` (longText, nullable) and `user_keywords` (JSON array, nullable) — user-supplied metadata that is prepended to embedding text; soft-deletes trigger removal from OpenSearch index
+- **`SavedItem`** — central entity; `source_type`/`source_id` polymorphic relation (currently only `Text`); `analysis_status` (pending/processing/done/failed/needs_review) and `index_status` (pending/indexed) lifecycle fields; `embedding` (JSON, 3072-dim); `user_description`/`user_description_en` and `user_keywords`/`user_keywords_en` (original + DeepL-translated English) — user metadata stored in both languages; `_en` variants are what `EmbeddingService` uses; soft-deletes trigger removal from OpenSearch index
 - **`Text`** — concrete content type; morph map key: `'text'`; stores `content`, `type` (ContentType enum), `size` (bytes), `render_mode`
 - **`Tag` / `Category`** — user-scoped, store both English (`name`) and original-language (`name_original`) forms; unique by `(user_id, slug)`
 - **`User`** — standard Sanctum-authenticated user
@@ -103,6 +103,8 @@ Each module owns its own Controllers, Models, DTOs, Actions, Jobs, Requests, Res
 | `VaultInterface` | `Vault` |
 | `SearchEngineInterface` | `OpenSearch` |
 | `LanguageDetectorInterface` | `PatrickschurLanguageDetector` |
+| `TranslationService` | `DeepLTranslationService` |
+| `DeepL\Translator` | Singleton built in `AppServiceProvider::register()` from `config/translation.php` |
 | `OpenSearch\Client` | Built by `SearchEngineServiceProvider` (deferred) |
 
 ### API routes
@@ -134,6 +136,7 @@ Each module owns its own Controllers, Models, DTOs, Actions, Jobs, Requests, Res
 ### Key config values
 - `config/opensearch.php`: `min_score=0.3`, `min_confidence=0.6` (tags/categories inclusion threshold)
 - `config/ai.php`: default provider OpenAI, embedding model `text-embedding-3-large` (3072 dims), embedding caching disabled
+- `config/translation.php`: `deepl_api_key` from `DEEPL_API_KEY` env var (free-tier key has `:fx` suffix — SDK auto-routes to free API host)
 - Queue default: Redis
 
 ### Test credentials

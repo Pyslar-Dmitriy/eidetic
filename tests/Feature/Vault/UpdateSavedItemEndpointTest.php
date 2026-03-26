@@ -5,6 +5,8 @@ namespace Tests\Feature\Vault;
 use App\Modules\Auth\Models\User;
 use App\Modules\Search\Jobs\IndexSavedItemJob;
 use App\Modules\Vault\Models\SavedItem;
+use DeepL\TextResult;
+use DeepL\Translator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -14,6 +16,22 @@ class UpdateSavedItemEndpointTest extends TestCase
     use RefreshDatabase;
 
     private static int $seq = 0;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Re-bind the DeepL Translator singleton so no real HTTP calls are made.
+        $translatorMock = $this->createMock(Translator::class);
+        $translatorMock->method('translateText')
+            ->willReturnCallback(function ($texts) {
+                if (is_array($texts)) {
+                    return array_map(fn ($t) => new TextResult($t, 'en', 0), $texts);
+                }
+                return new TextResult($texts, 'en', 0);
+            });
+        $this->app->singleton(Translator::class, fn () => $translatorMock);
+    }
 
     private function makeUser(): User
     {

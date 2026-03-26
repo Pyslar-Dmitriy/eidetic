@@ -3,6 +3,7 @@
 namespace Tests\Feature\Vault;
 
 use App\Modules\Auth\Models\User;
+use App\Modules\Extractor\Services\TranslationService;
 use App\Modules\Search\Jobs\IndexSavedItemJob;
 use App\Modules\Vault\Actions\External\UpdateSavedItemAction;
 use App\Modules\Vault\Models\SavedItem;
@@ -15,6 +16,15 @@ class UpdateSavedItemActionTest extends TestCase
     use RefreshDatabase;
 
     private static int $seq = 0;
+
+    private function makeTranslation(): TranslationService
+    {
+        $mock = $this->createMock(TranslationService::class);
+        $mock->method('translateToEnglish')->willReturnArgument(0);
+        $mock->method('translateManyToEnglish')->willReturnArgument(0);
+
+        return $mock;
+    }
 
     private function makeUser(): User
     {
@@ -43,7 +53,7 @@ class UpdateSavedItemActionTest extends TestCase
 
         $user   = $this->makeUser();
         $item   = $this->makeSavedItem($user);
-        $action = new UpdateSavedItemAction();
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $result = $action->execute($item, ['user_description' => 'New description']);
 
@@ -60,7 +70,7 @@ class UpdateSavedItemActionTest extends TestCase
 
         $user   = $this->makeUser();
         $item   = $this->makeSavedItem($user);
-        $action = new UpdateSavedItemAction();
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $result = $action->execute($item, ['user_keywords' => ['kw1', 'kw2']]);
 
@@ -76,7 +86,7 @@ class UpdateSavedItemActionTest extends TestCase
 
         $user   = $this->makeUser();
         $item   = $this->makeSavedItem($user, ['embedding' => array_fill(0, 3072, 0.5)]);
-        $action = new UpdateSavedItemAction();
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $action->execute($item, ['user_description' => 'Changed']);
 
@@ -89,7 +99,7 @@ class UpdateSavedItemActionTest extends TestCase
 
         $user   = $this->makeUser();
         $item   = $this->makeSavedItem($user, ['index_status' => 'indexed']);
-        $action = new UpdateSavedItemAction();
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $action->execute($item, ['user_description' => 'Changed']);
 
@@ -102,7 +112,7 @@ class UpdateSavedItemActionTest extends TestCase
 
         $user   = $this->makeUser();
         $item   = $this->makeSavedItem($user);
-        $action = new UpdateSavedItemAction();
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $action->execute($item, ['user_description' => 'Changed']);
 
@@ -115,7 +125,7 @@ class UpdateSavedItemActionTest extends TestCase
 
         $user   = $this->makeUser();
         $item   = $this->makeSavedItem($user);
-        $action = new UpdateSavedItemAction();
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $action->execute($item, []);
 
@@ -128,7 +138,7 @@ class UpdateSavedItemActionTest extends TestCase
 
         $user   = $this->makeUser();
         $item   = $this->makeSavedItem($user, ['user_description' => 'Old desc']);
-        $action = new UpdateSavedItemAction();
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $result = $action->execute($item, ['user_description' => null]);
 
@@ -141,7 +151,7 @@ class UpdateSavedItemActionTest extends TestCase
 
         $user   = $this->makeUser();
         $item   = $this->makeSavedItem($user, ['user_keywords' => ['old']]);
-        $action = new UpdateSavedItemAction();
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $result = $action->execute($item, ['user_keywords' => null]);
 

@@ -21,6 +21,12 @@ class SearchEndpointTest extends TestCase
         $this->mock(EmbeddingService::class)
             ->shouldReceive('generate')
             ->andReturn(array_fill(0, 3072, 0.0));
+
+        // Provide a default translation mock so tests that don't call mockTranslation()
+        // (e.g. validation-failure tests) don't hit the real DeepL client.
+        $this->mock(QueryTranslationService::class)
+            ->shouldReceive('translate')
+            ->andReturn(new TranslationResult('en', ''));
     }
 
     private function makeUser(): \App\Modules\Auth\Models\User

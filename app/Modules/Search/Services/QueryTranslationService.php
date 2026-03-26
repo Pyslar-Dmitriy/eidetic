@@ -2,20 +2,20 @@
 
 namespace App\Modules\Search\Services;
 
-use App\Modules\Search\Agents\QueryTranslationAgent;
+use DeepL\Translator;
 use Illuminate\Support\Facades\Cache;
 
 class QueryTranslationService
 {
-    public function __construct(private LanguageDetectorInterface $detector) {}
+    public function __construct(
+        private readonly LanguageDetectorInterface $detector,
+        private readonly Translator $deepl,
+    ) {}
 
     public function translate(string $rawQuery): TranslationResult
     {
-        //TODO remove later. Temporary for real time results
-        Cache::flush();
-        $lang = $this->detector->detect($rawQuery);
-
-        if ($lang === 'en') {
+        // Fast short-circuit: skip the API call for clearly-English ASCII text
+        if ($this->detector->detect($rawQuery) === 'en') {
             return new TranslationResult('en', $rawQuery);
         }
 
@@ -28,10 +28,13 @@ class QueryTranslationService
             return new TranslationResult($cached['language'], $cached['translated']);
         }
 
-        $response = (new QueryTranslationAgent)->prompt($rawQuery)->toArray();
+        $result = $this->deepl->translateText($rawQuery, null, 'EN-US');
 
-        Cache::put($cacheKey, $response, now()->addDays(7));
+        $language  = $result->detectedSourceLang;
+        $translated = $result->text;
 
-        return new TranslationResult($response['language'], $response['translated']);
+        Cache::put($cacheKey, ['language' => $language, 'translated' => $translated], now()->addDays(7));
+
+        return new TranslationResult($language, $translated);
     }
 }

@@ -58,6 +58,11 @@ class OpenSearch implements SearchEngineInterface
                         'tags' => ['type' => 'keyword'],
                         'categories' => ['type' => 'keyword'],
 
+                        'user_description' => ['type' => 'text', 'analyzer' => 'standard'],
+                        'user_description_en' => ['type' => 'text', 'analyzer' => 'english'],
+                        'user_keywords' => ['type' => 'keyword'],
+                        'user_keywords_en' => ['type' => 'keyword'],
+
                         // analysis quality
                         'needs_review' => ['type' => 'boolean'],
 
