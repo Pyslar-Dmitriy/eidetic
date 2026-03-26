@@ -12,6 +12,32 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property-read User $user
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Category> $categories
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Tag> $tags
+ * @property string $title
+ * @property string $title_original
+ * @property string $summary
+ * @property string $summary_original
+ * @property string $url
+ * @property string $language_original
+ * @property string $content_hash
+ * @property AnalysisStatus $analysis_status
+ * @property array $analysis_payload
+ * @property array $embedding
+ * @property string $index_status
+ * @property string $index_error
+ * @property \Illuminate\Support\Carbon $analyzed_at
+ * @property \Illuminate\Support\Carbon $indexed_at
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ * @property \Illuminate\Support\Carbon $deleted_at
+ * @property string $user_description
+ * @property string $user_description_en
+ * @property array $user_keywords
+ * @property array $user_keywords_en
+ */
 class SavedItem extends Model
 {
     use HasFactory, SoftDeletes;
@@ -30,7 +56,9 @@ class SavedItem extends Model
         'summary',
         'summary_original',
         'user_description',
+        'user_description_en',
         'user_keywords',
+        'user_keywords_en',
         'url',
         'language_original',
         'content_hash',
@@ -53,7 +81,10 @@ class SavedItem extends Model
         'analysis_status'  => AnalysisStatus::class,
         'analysis_payload' => 'array',
         'user_keywords'    => 'array',
+        'user_keywords_en' => 'array',
         'embedding'        => 'array',
+        'analyzed_at'      => 'datetime',
+        'indexed_at'       => 'datetime',
     ];
 
     public function user(): BelongsTo

@@ -56,6 +56,11 @@ final readonly class SearchDocumentDTO
             'tags' => $item->tags->pluck('slug')->values()->all(),
             'categories' => $item->categories->pluck('slug')->values()->all(),
 
+            'user_description' => $item->user_description,
+            'user_description_en' => $item->user_description_en,
+            'user_keywords' => $item->user_keywords,
+            'user_keywords_en' => $item->user_keywords_en,
+
             'needs_review' => $item->analysis_status === AnalysisStatus::NEEDS_REVIEW,
 
             'embedding' => $item->embedding,

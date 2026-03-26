@@ -27,8 +27,10 @@ class SavedItemResource extends JsonResource
             'language_original' => $this->language_original,
             'content_hash'     => $this->content_hash,
 
-            'user_description' => $this->user_description,
-            'user_keywords'    => $this->user_keywords,
+            'user_description'    => $this->user_description,
+            'user_description_en' => $this->user_description_en,
+            'user_keywords'       => $this->user_keywords,
+            'user_keywords_en'    => $this->user_keywords_en,
 
             'analysis_status' => $analysisStatus instanceof \BackedEnum ? $analysisStatus->value : (string) $analysisStatus,
             'index_status'    => $this->index_status,

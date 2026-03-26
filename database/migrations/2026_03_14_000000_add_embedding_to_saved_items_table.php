@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('saved_items', function (Blueprint $table) {
-            $table->json('embedding')->nullable()->after('analysis_payload');
+            $table->json('embedding')->nullable();
         });
     }
 
