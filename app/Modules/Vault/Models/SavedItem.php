@@ -5,6 +5,7 @@ namespace App\Modules\Vault\Models;
 use App\Modules\Auth\Models\User;
 use App\Modules\Vault\Enums\AnalysisStatus;
 use App\Modules\Vault\Enums\SourceType;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -39,7 +40,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class SavedItem extends Model
 {
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
+
+    protected static function newFactory(): \Database\Factories\SavedItemFactory
+    {
+        return \Database\Factories\SavedItemFactory::new();
+    }
 
     protected $fillable = [
         'user_id',

@@ -5,13 +5,21 @@ namespace App\Modules\Vault\Models;
 use App\Modules\Auth\Models\User;
 use App\Modules\Vault\Enums\ContentType;
 use App\Modules\Vault\Enums\RenderMode;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 class Text extends Model
 {
+    use HasFactory;
+
     protected $table = 'texts';
+
+    protected static function newFactory(): \Database\Factories\TextFactory
+    {
+        return \Database\Factories\TextFactory::new();
+    }
 
     protected $fillable = [
         'user_id',
