@@ -3,6 +3,7 @@
 namespace Tests\Feature\Vault;
 
 use App\Modules\Auth\Models\User;
+use App\Modules\Extractor\Services\TranslationService;
 use App\Modules\Search\Jobs\IndexSavedItemJob;
 use App\Modules\Vault\Actions\External\UpdateSavedItemAction;
 use App\Modules\Vault\Models\SavedItem;
@@ -14,13 +15,45 @@ class UpdateSavedItemActionTest extends TestCase
 {
     use RefreshDatabase;
 
+    private static int $seq = 0;
+
+    private function makeTranslation(): TranslationService
+    {
+        $mock = $this->createMock(TranslationService::class);
+        $mock->method('translateToEnglish')->willReturnArgument(0);
+        $mock->method('translateManyToEnglish')->willReturnArgument(0);
+
+        return $mock;
+    }
+
+    private function makeUser(): User
+    {
+        return User::create([
+            'name'     => 'Test User',
+            'email'    => 'test' . uniqid() . '@example.com',
+            'password' => bcrypt('password'),
+        ]);
+    }
+
+    private function makeSavedItem(User $user, array $overrides = []): SavedItem
+    {
+        return SavedItem::create(array_merge([
+            'user_id'      => $user->id,
+            'source_type'  => 'text',
+            'source_id'    => ++self::$seq,
+            'title'        => 'Test Item',
+            'embedding'    => array_fill(0, 3072, 0.1),
+            'index_status' => 'indexed',
+        ], $overrides));
+    }
+
     public function test_updates_user_description(): void
     {
         Queue::fake();
 
-        $user   = User::factory()->create();
-        $item   = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create();
-        $action = new UpdateSavedItemAction();
+        $user   = $this->makeUser();
+        $item   = $this->makeSavedItem($user);
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $result = $action->execute($item, ['user_description' => 'New description']);
 
@@ -35,23 +68,25 @@ class UpdateSavedItemActionTest extends TestCase
     {
         Queue::fake();
 
-        $user   = User::factory()->create();
-        $item   = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create();
-        $action = new UpdateSavedItemAction();
+        $user   = $this->makeUser();
+        $item   = $this->makeSavedItem($user);
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $result = $action->execute($item, ['user_keywords' => ['kw1', 'kw2']]);
 
         $this->assertSame(['kw1', 'kw2'], $result->user_keywords);
-        $this->assertSame(['kw1', 'kw2'], $item->fresh()->user_keywords);
+        $this->assertDatabaseHas('saved_items', ['id' => $item->id]);
+        $fresh = $item->fresh();
+        $this->assertSame(['kw1', 'kw2'], $fresh->user_keywords);
     }
 
     public function test_nullifies_embedding_on_change(): void
     {
         Queue::fake();
 
-        $user   = User::factory()->create();
-        $item   = SavedItem::factory()->for($user)->indexed()->withEmbedding(array_fill(0, 3072, 0.5))->create();
-        $action = new UpdateSavedItemAction();
+        $user   = $this->makeUser();
+        $item   = $this->makeSavedItem($user, ['embedding' => array_fill(0, 3072, 0.5)]);
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $action->execute($item, ['user_description' => 'Changed']);
 
@@ -62,9 +97,9 @@ class UpdateSavedItemActionTest extends TestCase
     {
         Queue::fake();
 
-        $user   = User::factory()->create();
-        $item   = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create();
-        $action = new UpdateSavedItemAction();
+        $user   = $this->makeUser();
+        $item   = $this->makeSavedItem($user, ['index_status' => 'indexed']);
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $action->execute($item, ['user_description' => 'Changed']);
 
@@ -75,9 +110,9 @@ class UpdateSavedItemActionTest extends TestCase
     {
         Queue::fake();
 
-        $user   = User::factory()->create();
-        $item   = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create();
-        $action = new UpdateSavedItemAction();
+        $user   = $this->makeUser();
+        $item   = $this->makeSavedItem($user);
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $action->execute($item, ['user_description' => 'Changed']);
 
@@ -88,9 +123,9 @@ class UpdateSavedItemActionTest extends TestCase
     {
         Queue::fake();
 
-        $user   = User::factory()->create();
-        $item   = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create();
-        $action = new UpdateSavedItemAction();
+        $user   = $this->makeUser();
+        $item   = $this->makeSavedItem($user);
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $action->execute($item, []);
 
@@ -101,9 +136,9 @@ class UpdateSavedItemActionTest extends TestCase
     {
         Queue::fake();
 
-        $user   = User::factory()->create();
-        $item   = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create(['user_description' => 'Old desc']);
-        $action = new UpdateSavedItemAction();
+        $user   = $this->makeUser();
+        $item   = $this->makeSavedItem($user, ['user_description' => 'Old desc']);
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $result = $action->execute($item, ['user_description' => null]);
 
@@ -114,9 +149,9 @@ class UpdateSavedItemActionTest extends TestCase
     {
         Queue::fake();
 
-        $user   = User::factory()->create();
-        $item   = SavedItem::factory()->for($user)->indexed()->withEmbedding()->create(['user_keywords' => ['old']]);
-        $action = new UpdateSavedItemAction();
+        $user   = $this->makeUser();
+        $item   = $this->makeSavedItem($user, ['user_keywords' => ['old']]);
+        $action = new UpdateSavedItemAction($this->makeTranslation());
 
         $result = $action->execute($item, ['user_keywords' => null]);
 

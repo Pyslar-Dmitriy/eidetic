@@ -9,15 +9,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('saved_items', function (Blueprint $table) {
-            $table->longText('user_description')->nullable()->after('summary_original');
-            $table->json('user_keywords')->nullable()->after('user_description');
+            $table->longText('user_description')->nullable();
+            $table->longText('user_description_en')->nullable();
+            $table->json('user_keywords')->nullable();
+            $table->json('user_keywords_en')->nullable();
         });
     }
 
     public function down(): void
     {
         Schema::table('saved_items', function (Blueprint $table) {
-            $table->dropColumn(['user_description', 'user_keywords']);
+            $table->dropColumn(['user_description', 'user_keywords', 'user_description_en', 'user_keywords_en']);
         });
     }
 };

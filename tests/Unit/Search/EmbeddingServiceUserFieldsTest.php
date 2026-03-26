@@ -113,4 +113,45 @@ class EmbeddingServiceUserFieldsTest extends TestCase
 
         $this->assertSame('My bookmark. deep learning. AI Basics. Overview of AI.. neural networks', $result);
     }
+
+    public function test_build_text_uses_en_description_over_original(): void
+    {
+        $item = $this->makeSavedItem([
+            'title'                => 'Title',
+            'user_description'     => 'Meine Notizen',
+            'user_description_en'  => 'My notes',
+        ]);
+
+        $result = (new EmbeddingService())->buildText($item);
+
+        $this->assertStringContainsString('My notes', $result);
+        $this->assertStringNotContainsString('Meine Notizen', $result);
+    }
+
+    public function test_build_text_uses_en_keywords_over_original(): void
+    {
+        $item = $this->makeSavedItem([
+            'title'            => 'Title',
+            'user_keywords'    => ['neuronale Netze'],
+            'user_keywords_en' => ['neural networks'],
+        ]);
+
+        $result = (new EmbeddingService())->buildText($item);
+
+        $this->assertStringContainsString('neural networks', $result);
+        $this->assertStringNotContainsString('neuronale Netze', $result);
+    }
+
+    public function test_build_text_falls_back_to_original_description_when_en_is_null(): void
+    {
+        $item = $this->makeSavedItem([
+            'title'               => 'Title',
+            'user_description'    => 'My notes',
+            'user_description_en' => null,
+        ]);
+
+        $result = (new EmbeddingService())->buildText($item);
+
+        $this->assertStringContainsString('My notes', $result);
+    }
 }

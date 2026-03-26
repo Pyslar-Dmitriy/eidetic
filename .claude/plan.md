@@ -40,8 +40,10 @@ _Last updated: 2026-03-14_
 ## Data model additions needed
 
 ### `saved_items` — new fields
-- `user_description` (longText, nullable) — user's own notes; prepended to embedding text at index time
-- `user_keywords` (JSON array, nullable) — user-supplied keywords; concatenated into embedding text
+- `user_description` (longText, nullable) — user's own notes in their language
+- `user_description_en` (longText, nullable) — English translation of user_description; used for embedding
+- `user_keywords` (JSON array, nullable) — user-supplied keywords in their language
+- `user_keywords_en` (JSON array, nullable) — English translations of user_keywords; used for embedding
 
 ### `directories` table (new)
 ```
@@ -63,11 +65,12 @@ Current embedding input: `title + summary + keyphrases + tag names + category na
 
 Updated embedding input (order matters — earlier tokens weighted slightly more):
 ```
-[user_description if set] [user_keywords if set] title summary keyphrases tag names category names
+[user_description_en if set] [user_keywords_en if set] title summary keyphrases tag names category names
 ```
 
-When user_description or user_keywords change → re-embed + re-index automatically.
-BM25 side of hybrid search handles exact keyword matches even without vector proximity.
+All embedding inputs are in English (the pivot language). User metadata is translated to English at PATCH time via `TextTranslationAgent` (Extractor module) before being stored in `user_description_en`/`user_keywords_en`. The `_en` fields fall back to the originals in `EmbeddingService` if translation is somehow absent. BM25 side of hybrid search handles exact keyword matches even without vector proximity.
+
+When user_description or user_keywords change → translate to English → re-embed + re-index automatically.
 Separate vector fields: not planned (doubles query complexity; revisit if search quality data warrants it).
 
 ---
@@ -97,7 +100,8 @@ PATCH  /saved-items/{id}             update user_description / user_keywords →
 _Directory filter added in Phase 9._
 
 **Notes:**
-- Add `user_description` and `user_keywords` to migration, SavedItemResource, PATCH request
+- Add `user_description`/`user_description_en` and `user_keywords`/`user_keywords_en` to migration, SavedItemResource, PATCH request
+- On PATCH: translate user_description and user_keywords to English via TextTranslationAgent (Extractor) → store _en variants → re-embed using _en fields only
 - PATCH triggers re-embed + re-index via a job (same IndexSavedItemJob)
 - Verify soft-delete → OpenSearch removal works end-to-end
 - Status endpoint critical for clients to poll after saving
